@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/common';
 import { useI18n } from '@/i18n/LanguageProvider';
-import { resolveImageUri } from '@/services/imageService';
+import { useImageUri } from '@/hooks/useImageUri';
 import { useTheme } from '@/theme';
 import type { BookImage } from '@/types/book';
 
@@ -19,10 +19,11 @@ export function BookCover({ image, title, width, height }: BookCoverProps) {
   const { colors, radius, shadows } = useTheme();
   const [failed, setFailed] = useState(false);
   const { t } = useI18n();
+  const uri = useImageUri(image?.filePath);
   const ratio = image?.width && image.height ? image.height / image.width : 1.5;
   const h = height ?? Math.round(width * Math.min(1.7, Math.max(1.1, ratio)));
 
-  if (!image || failed) {
+  if (!image || failed || !uri) {
     return (
       <View
         style={[
@@ -43,7 +44,7 @@ export function BookCover({ image, title, width, height }: BookCoverProps) {
   return (
     <View style={[{ width, height: h, borderRadius: radius.sm }, shadows.md]}>
       <Image
-        source={{ uri: resolveImageUri(image.filePath) }}
+        source={{ uri }}
         style={{ width, height: h, borderRadius: radius.sm }}
         resizeMode="cover"
         onError={() => setFailed(true)}

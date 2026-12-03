@@ -10,7 +10,8 @@ import { statusKey } from '@/constants/readingStatus';
 import { useI18n } from '@/i18n/LanguageProvider';
 import { useImageDrafts } from '@/hooks/useImageDrafts';
 import { bookService, ValidationError, type ImageChanges } from '@/services/bookService';
-import { pickFromLibrary, resolveImageUri } from '@/services/imageService';
+import { useImageUri } from '@/hooks/useImageUri';
+import { pickFromLibrary } from '@/services/imageService';
 import { useTheme } from '@/theme';
 import { READING_STATUSES, type BookImage, type BookWithDetails, type ReadingStatus, type ShelfWithCount } from '@/types/book';
 import type { DraftImage, ImageTarget } from '@/types/image';
@@ -58,9 +59,9 @@ function initialValues(book: BookWithDetails | undefined, shelves: ShelfWithCoun
 
 const slotFrom = (image: BookImage | null | undefined): Slot => (image ? { kind: 'existing', image } : { kind: 'none' });
 
-function slotUri(slot: Slot): string | null {
+function slotUri(slot: Slot, storedUri: string | null): string | null {
   if (slot.kind === 'draft') return slot.draft.uri;
-  if (slot.kind === 'existing') return resolveImageUri(slot.image.filePath);
+  if (slot.kind === 'existing') return storedUri;
   return null;
 }
 
@@ -76,6 +77,10 @@ export function BookForm({ book, shelves, onSaved }: BookFormProps) {
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
   const { t, shelfName } = useI18n();
+  const storedUris: Record<ImageTarget, string | null> = {
+    cover: useImageUri(slots.cover.kind === 'existing' ? slots.cover.image.filePath : null),
+    spine: useImageUri(slots.spine.kind === 'existing' ? slots.spine.image.filePath : null),
+  };
 
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
     setValues((v) => ({ ...v, [key]: value }));
@@ -159,7 +164,7 @@ export function BookForm({ book, shelves, onSaved }: BookFormProps) {
       >
         <View style={styles.images}>
           {(['spine', 'cover'] as const).map((target) => {
-            const uri = slotUri(slots[target]);
+            const uri = slotUri(slots[target], storedUris[target]);
             return (
               <BookImagePicker
                 key={target}

@@ -1,11 +1,14 @@
 import { Tabs } from 'expo-router';
 import { BookOpen, ChartColumn, Library, LibraryBig, Settings } from 'lucide-react-native';
+import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@/i18n/LanguageProvider';
 import { useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const { colors, fontFamily } = useTheme();
   const { t } = useI18n();
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
@@ -15,8 +18,10 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.tabBar,
           borderTopColor: colors.tabBarBorder,
+          // the web tab bar is too short for icon + label by default
+          ...(Platform.OS === 'web' ? { height: 58 + insets.bottom } : null),
         },
-        tabBarLabelStyle: { fontFamily: fontFamily.sansMedium, fontSize: 11 },
+        tabBarLabelStyle: { fontFamily: fontFamily.sansMedium, fontSize: 11, lineHeight: 14 },
         sceneStyle: { backgroundColor: colors.background },
       }}
     >

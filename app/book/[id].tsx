@@ -21,9 +21,9 @@ import {
 import { formatDate, formatDateTime, formatNumber } from '@/constants/format';
 import { statusKey } from '@/constants/readingStatus';
 import { useI18n } from '@/i18n/LanguageProvider';
+import { useImageUri } from '@/hooks/useImageUri';
 import { useBook } from '@/hooks/useBooks';
 import { bookService } from '@/services/bookService';
-import { resolveImageUri } from '@/services/imageService';
 import { readingService } from '@/services/readingService';
 import { useTheme } from '@/theme';
 import { READING_STATUSES, type BookWithDetails, type ReadingStatus } from '@/types/book';
@@ -38,6 +38,7 @@ export default function BookDetailScreen() {
   const { t, shelfName } = useI18n();
 
   const book = data?.book ?? null;
+  const spineUri = useImageUri(book?.spine?.filePath);
 
   const run = async (task: () => Promise<void>) => {
     try {
@@ -123,7 +124,7 @@ export default function BookDetailScreen() {
             {book.spine ? (
               <View style={[shadows.md, { borderRadius: 2 }]}>
                 <Image
-                  source={{ uri: resolveImageUri(book.spine.filePath) }}
+                  source={spineUri ? { uri: spineUri } : undefined}
                   style={{
                     height: 190,
                     width: Math.max(18, Math.min(80, 190 * ((book.spine.width ?? 1) / (book.spine.height ?? 6)))),

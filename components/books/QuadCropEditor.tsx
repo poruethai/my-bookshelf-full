@@ -1,11 +1,11 @@
-import { Canvas, FillType, Path, Skia } from '@shopify/react-native-skia';
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react';
 import { Image as Photo, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useI18n } from '@/i18n/LanguageProvider';
 import { QUAD_CORNERS, quadFromRect, scaleQuad, type Quad, type QuadCorner } from '@/services/perspective';
 import { useTheme } from '@/theme';
+import { QuadOverlay } from './QuadOverlay';
 import type { DraftImage } from '@/types/image';
 
 export interface QuadCropEditorHandle {
@@ -99,21 +99,6 @@ export const QuadCropEditor = forwardRef<QuadCropEditorHandle, QuadCropEditorPro
     return { tl: make('tl'), tr: make('tr'), br: make('br'), bl: make('bl') };
   }, [quad, bounds, active, start]);
 
-  // Darken everything outside the four corners, and outline the kept area.
-  const shade = useDerivedValue(() => {
-    const q = quad.get();
-    const { w, h } = bounds.get();
-    return Skia.PathBuilder.Make()
-      .addRect(Skia.XYWHRect(0, 0, w, h))
-      .addPoly([q.tl, q.tr, q.br, q.bl], true)
-      .setFillType(FillType.EvenOdd)
-      .build();
-  });
-  const outline = useDerivedValue(() => {
-    const q = quad.get();
-    return Skia.PathBuilder.Make().addPoly([q.tl, q.tr, q.br, q.bl], true).build();
-  });
-
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
     setBox({ width, height });
@@ -124,10 +109,7 @@ export const QuadCropEditor = forwardRef<QuadCropEditorHandle, QuadCropEditorPro
       {base > 0 ? (
         <View style={{ position: 'absolute', left, top, width: dw, height: dh }}>
           <Photo source={{ uri: image.uri }} style={{ width: dw, height: dh }} resizeMode="stretch" />
-          <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Path path={shade} color="rgba(15,10,6,0.62)" />
-            <Path path={outline} color="#FBF7F0" style="stroke" strokeWidth={2} strokeJoin="round" />
-          </Canvas>
+          <QuadOverlay quad={quad} bounds={bounds} />
           {QUAD_CORNERS.map((corner) => (
             <CornerHandle key={corner} corner={corner} quad={quad} active={active} gesture={gestures[corner]} label={t('editor.corner', { corner: corner.toUpperCase() })} />
           ))}

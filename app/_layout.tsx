@@ -10,7 +10,10 @@ import { DATABASE_NAME, initializeDatabase } from '@/database/database';
 import { translate } from '@/i18n';
 import { LanguageProvider, useI18n } from '@/i18n/LanguageProvider';
 import { clearDrafts } from '@/services/imageService';
+import { installWebPolyfills } from '@/services/webPolyfills';
 import { ThemeProvider, colors, fontFamily } from '@/theme';
+
+installWebPolyfills();
 
 export default function RootLayout() {
   const [dbError, setDbError] = useState<Error | null>(null);

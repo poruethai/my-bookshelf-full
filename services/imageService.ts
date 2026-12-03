@@ -103,7 +103,7 @@ export async function pickFromLibrary(): Promise<DraftImage | null> {
 }
 
 /** Copies a draft into the book's private folder and returns the stored relative path. */
-export function persistImage(bookId: number, type: BookImageType, draft: DraftImage): { filePath: string } {
+export async function persistImage(bookId: number, type: BookImageType, draft: DraftImage): Promise<{ filePath: string }> {
   const dir = new Directory(Paths.document, IMAGE_ROOT, String(bookId));
   if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
   const name = `${type}-${Date.now()}.jpg`;

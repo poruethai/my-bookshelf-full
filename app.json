@@ -29,7 +29,13 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "My Bookshelf",
+      "shortName": "Bookshelf",
+      "themeColor": "#FBF7F0",
+      "backgroundColor": "#FBF7F0"
     },
     "plugins": [
       "expo-router",

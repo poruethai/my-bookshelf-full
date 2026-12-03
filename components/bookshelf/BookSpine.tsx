@@ -5,7 +5,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useI18n } from '@/i18n/LanguageProvider';
-import { resolveImageUri } from '@/services/imageService';
+import { useImageUri } from '@/hooks/useImageUri';
 import { useTheme } from '@/theme';
 import type { BookWithDetails } from '@/types/book';
 import { useShelfDrag } from './ShelfDragContext';
@@ -110,13 +110,14 @@ export function SpineFace({ book, size }: { book: BookWithDetails; size: SpineSi
   const { colors, shadows } = useTheme();
   const { t } = useI18n();
   const [failed, setFailed] = useState(false);
-  const hasPhoto = !!book.spine && !failed;
+  const uri = useImageUri(book.spine?.filePath);
+  const hasPhoto = !!uri && !failed;
 
   return (
     <View style={[{ width: size.width, height: size.height }, shadows.book]}>
-      {hasPhoto && book.spine ? (
+      {hasPhoto && uri ? (
         <View style={[styles.fill, styles.clip]}>
-          <Image source={{ uri: resolveImageUri(book.spine.filePath) }} style={styles.fill} resizeMode="cover" onError={() => setFailed(true)} />
+          <Image source={{ uri }} style={styles.fill} resizeMode="cover" onError={() => setFailed(true)} />
           {/* Subtle curvature & depth so the photo reads as a physical spine */}
           <View pointerEvents="none" style={[styles.edgeLeft, { backgroundColor: 'rgba(255,248,235,0.16)' }]} />
           <View pointerEvents="none" style={[styles.edgeRight, { backgroundColor: 'rgba(20,12,6,0.28)' }]} />

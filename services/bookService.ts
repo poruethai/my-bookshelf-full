@@ -47,7 +47,7 @@ async function applyImageChanges(db: Db, bookId: number, changes: ImageChanges):
     if (change.action === 'remove') {
       await imageRepository.delete(db, bookId, type);
     } else {
-      const { filePath } = persistImage(bookId, type, change.draft);
+      const { filePath } = await persistImage(bookId, type, change.draft);
       await imageRepository.upsert(db, bookId, type, filePath, change.draft.width, change.draft.height);
     }
     if (existing) deleteImageFile(existing.filePath);

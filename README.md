@@ -76,3 +76,12 @@ tests/                    node:test + node:sqlite
 พจนานุกรมอยู่ที่ `i18n/th.ts` และ `i18n/en.ts` ภาษาอังกฤษถูกกำหนด type ให้ต้องมี key ครบตามภาษาไทย ถ้าแปลขาดจะ compile ไม่ผ่าน
 ใน component ให้ใช้ `const { t } = useI18n()` ส่วนใน service ให้ใช้ `translate()`
 ถ้าจะเพิ่มภาษาใหม่ ให้เพิ่มไฟล์พจนานุกรม แล้วเพิ่มรหัสภาษาใน `LANGUAGES` และ `LANGUAGE_NAMES`
+
+## Web app for iPhone (Vercel)
+
+The same app also runs in the browser, so it can be installed on an iPhone without the App Store.
+
+- Build: `npx expo export -p web` (output in `dist/`). `vercel.json` already sets this up, including the headers expo-sqlite needs.
+- On the web, the database lives in the browser's private storage (OPFS) and photos in IndexedDB, on the device only. Use **Settings → Export backup** now and then: deleting the home-screen app or clearing Safari data erases them.
+- Platform-specific code sits in `*.web.ts(x)` files next to the native ones (image editing with `<canvas>` instead of Skia, photo storage, backup, alerts).
+- Install on iPhone: open the site in Safari → Share → **Add to Home Screen**. It then opens full screen like an app.
