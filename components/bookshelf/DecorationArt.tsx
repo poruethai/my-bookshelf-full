@@ -41,32 +41,6 @@ const ART: Record<Exclude<DecorationKind, ImageKind>, React.ReactElement> = {
       <Rect x="13" y="62" width="44" height="9" rx="2" fill="#C97B50" />
     </G>
   ),
-  cactus: (
-    <G>
-      <Rect x="16" y="14" width="13" height="50" rx="6.5" fill="#5F8F58" />
-      <Path d="M16 40 H9 a4 4 0 0 1 -4 -4 V26 a3.5 3.5 0 0 1 7 0 V33 H16" fill="#5F8F58" />
-      <Path d="M29 34 H35 V22 a3.5 3.5 0 0 1 7 0 V31 a4 4 0 0 1 -4 4 Z" fill="#5F8F58" transform="translate(-2 0)" />
-      <Line x1="22.5" y1="18" x2="22.5" y2="60" stroke="#4B7746" strokeWidth="1.2" />
-      <Circle cx="22.5" cy="13" r="3" fill="#E68FA0" />
-      <Path d="M8 62 H37 L33 86 H12 Z" fill="#D9C2A0" />
-      <Rect x="6" y="59" width="33" height="6" rx="2" fill="#E8D6B8" />
-    </G>
-  ),
-  vase: (
-    <G>
-      <Line x1="25" y1="52" x2="16" y2="14" stroke="#5C7A4C" strokeWidth="2" />
-      <Line x1="25" y1="52" x2="27" y2="8" stroke="#5C7A4C" strokeWidth="2" />
-      <Line x1="25" y1="52" x2="36" y2="18" stroke="#5C7A4C" strokeWidth="2" />
-      <Circle cx="16" cy="14" r="6" fill="#E9B44C" />
-      <Circle cx="27" cy="8" r="6" fill="#D96C5F" />
-      <Circle cx="36" cy="18" r="6" fill="#F1E7D6" />
-      <Circle cx="16" cy="14" r="2" fill="#8A5A2B" />
-      <Circle cx="27" cy="8" r="2" fill="#8A4A3B" />
-      <Circle cx="36" cy="18" r="2" fill="#B8823F" />
-      <Path d="M19 48 H31 V56 C42 62 44 80 40 96 C38 108 33 118 25 118 C17 118 12 108 10 96 C6 80 8 62 19 56 Z" fill="#7E9FB5" />
-      <Path d="M14 84 C20 88 30 88 36 84" stroke="#F1E7D6" strokeWidth="2" fill="none" />
-    </G>
-  ),
   candle: (
     <G>
       <Ellipse cx="17" cy="10" rx="4.5" ry="8" fill="#F2C46B" />
@@ -77,47 +51,20 @@ const ART: Record<Exclude<DecorationKind, ImageKind>, React.ReactElement> = {
       <Rect x="2" y="72" width="30" height="8" rx="3" fill="#B08D57" />
     </G>
   ),
-  frame: (
-    // a little cartoon Mona Lisa in a gilded frame
-    <G>
-      <Rect x="4" y="6" width="58" height="74" rx="3" fill="#B8863B" />
-      <Rect x="7" y="9" width="52" height="68" rx="2" fill="#8A6128" />
-      <Rect x="11" y="13" width="44" height="60" fill="#6F7A4E" />
-      {/* hazy landscape */}
-      <Rect x="11" y="13" width="44" height="20" fill="#A9B07A" />
-      <Path d="M11 36 C17 30 21 34 26 30 L40 30 C44 33 49 29 55 34 V44 H11 Z" fill="#7E8A57" />
-      <Path d="M44 40 C47 38 50 41 55 39 V46 H44 Z" fill="#9A8B5A" />
-      {/* hair and veil */}
-      <Path d="M22 35 C20 22 25 15 33 15 C41 15 46 22 44 35 C45 44 44 52 45 58 H21 C22 52 21 44 22 35 Z" fill="#3B2A1A" />
-      {/* face */}
-      <Ellipse cx="33" cy="29" rx="7.5" ry="9.5" fill="#E2B47A" />
-      <Path d="M27 25.5 Q29 24.6 31 25.5" stroke="#5A3D22" strokeWidth="0.9" fill="none" />
-      <Path d="M35 25.5 Q37 24.6 39 25.5" stroke="#5A3D22" strokeWidth="0.9" fill="none" />
-      <Ellipse cx="29.2" cy="27.4" rx="1.1" ry="0.8" fill="#3B2A1A" />
-      <Ellipse cx="37.2" cy="27.4" rx="1.1" ry="0.8" fill="#3B2A1A" />
-      <Path d="M33 27 Q32.6 30.5 33.6 31" stroke="#B98A55" strokeWidth="0.8" fill="none" />
-      {/* the famous smile */}
-      <Path d="M30.6 34 Q33.2 35.4 35.6 33.8" stroke="#8A4E34" strokeWidth="1" fill="none" strokeLinecap="round" />
-      {/* neck and neckline */}
-      <Rect x="30.5" y="37" width="5" height="4" fill="#DDAA6E" />
-      <Path d="M26 41 Q33 46 40 41 L42 44 Q33 50 24 44 Z" fill="#E2B47A" />
-      {/* dark dress */}
-      <Path d="M17 73 C17 58 21 45 26 43 Q33 49 40 43 C45 45 49 58 49 73 Z" fill="#2F2A1E" />
-      <Path d="M24 44 Q33 50.5 42 44" stroke="#C49A4A" strokeWidth="0.8" fill="none" />
-      {/* folded hands */}
-      <Ellipse cx="30" cy="64" rx="7" ry="3.6" fill="#E2B47A" />
-      <Ellipse cx="36" cy="62.5" rx="7" ry="3.4" fill="#D9A86C" />
-    </G>
-  ),
   globe: (
+    // cream desk globe with sage continents on a curved wooden arm
     <G>
-      <Path d="M8 54 A26 26 0 0 0 56 54" stroke="#B08D57" strokeWidth="3" fill="none" />
-      <Circle cx="32" cy="42" r="24" fill="#6FA3C0" />
-      <Path d="M18 30 C24 26 30 32 28 38 C26 44 20 42 18 48 C14 44 12 34 18 30 Z" fill="#8DB27A" />
-      <Path d="M36 22 C44 22 50 30 48 36 C44 34 40 40 36 36 C34 32 32 26 36 22 Z" fill="#8DB27A" />
-      <Path d="M38 50 C44 48 50 52 46 58 C42 62 36 58 38 50 Z" fill="#8DB27A" />
-      <Line x1="32" y1="68" x2="32" y2="90" stroke="#8A6643" strokeWidth="4" />
-      <Rect x="14" y="90" width="36" height="10" rx="3" fill="#6B4A2F" />
+      <Path d="M14 79 C14 73 22 69.5 33 69.5 C44 69.5 52 73 52 79 Z" fill="#5A3520" stroke="#3A2620" strokeWidth="1.4" />
+      <Rect x="29.5" y="60" width="7" height="10" rx="1.5" fill="#6E4428" stroke="#3A2620" strokeWidth="1.2" />
+      <Circle cx="30" cy="34" r="24" fill="#E9DFC6" stroke="#3A2620" strokeWidth="1.4" />
+      <Path d="M14 24 C18 18 26 18 28 24 C30 30 24 32 22 38 C20 44 14 42 12 36 C10.5 31 12 28 14 24 Z" fill="#9CAE88" />
+      <Path d="M32 15 C38 13 44 17 46.5 22 C44 26 38 24 36 28 C34 30 30 26 30 21 Z" fill="#9CAE88" />
+      <Path d="M36 34 C42 32 48 36 47.5 42 C46.5 50 40 54 36 50 C34 46 36 40 36 34 Z" fill="#9CAE88" />
+      <Path d="M20 48 C24 48 26 52 24 56 C22 57 19 54 20 48 Z" fill="#9CAE88" />
+      <Path d="M13 30 C13.5 22 19 16 25 14" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <Path d="M36 5 C60 10 64 50 34 63" stroke="#3A2620" strokeWidth="6.2" fill="none" strokeLinecap="round" />
+      <Path d="M36 5 C60 10 64 50 34 63" stroke="#6E4428" strokeWidth="3.6" fill="none" strokeLinecap="round" />
+      <Circle cx="35" cy="4.5" r="3.4" fill="#6E4428" stroke="#3A2620" strokeWidth="1.2" />
     </G>
   ),
   clock: (
@@ -128,27 +75,6 @@ const ART: Record<Exclude<DecorationKind, ImageKind>, React.ReactElement> = {
       <Line x1="31" y1="34" x2="39" y2="38" stroke="#2E2119" strokeWidth="2" strokeLinecap="round" />
       <Circle cx="31" cy="34" r="2" fill="#B8823F" />
       <Rect x="2" y="64" width="58" height="8" rx="3" fill="#6B4A2F" />
-    </G>
-  ),
-  mug: (
-    <G>
-      <Path d="M16 4 C12 10 20 12 16 18" stroke="#CFC4B5" strokeWidth="2" fill="none" />
-      <Path d="M26 2 C22 8 30 10 26 16" stroke="#CFC4B5" strokeWidth="2" fill="none" />
-      <Path d="M36 30 C48 28 48 44 36 42" stroke="#C25B4A" strokeWidth="5" fill="none" />
-      <Path d="M4 20 H40 V42 C40 47 36 50 31 50 H13 C8 50 4 47 4 42 Z" fill="#D8695A" />
-      <Rect x="4" y="20" width="36" height="5" fill="#E9877A" />
-    </G>
-  ),
-  cat: (
-    <G>
-      <Path d="M44 76 C56 74 56 56 46 58" stroke="#3A3330" strokeWidth="5" fill="none" strokeLinecap="round" />
-      <Path d="M10 78 C6 56 12 38 28 36 C44 38 50 56 46 78 Z" fill="#3A3330" />
-      <Circle cx="28" cy="26" r="15" fill="#3A3330" />
-      <Path d="M15 18 L14 2 L25 13 Z" fill="#3A3330" />
-      <Path d="M41 18 L42 2 L31 13 Z" fill="#3A3330" />
-      <Ellipse cx="22" cy="25" rx="2.5" ry="3.5" fill="#E9C46A" />
-      <Ellipse cx="34" cy="25" rx="2.5" ry="3.5" fill="#E9C46A" />
-      <Path d="M26 32 L28 34 L30 32" stroke="#E8A0A0" strokeWidth="1.5" fill="none" />
     </G>
   ),
   bookstack: (
@@ -265,6 +191,101 @@ const ART: Record<Exclude<DecorationKind, ImageKind>, React.ReactElement> = {
       <Circle cx="33" cy="80" r="3.5" fill="#D8B45E" />
       <Path d="M14 108 C18 96 26 92 33 92 C40 92 48 96 52 108 Z" fill="#B8903F" />
       <Rect x="10" y="106" width="46" height="6" rx="3" fill="#8A6A33" />
+    </G>
+  ),
+  hourglass: (
+    <G>
+      <Path d="M11 9 H33 C33 21 25 28 23.5 33 C25 38 33 45 33 57 H11 C11 45 19 38 20.5 33 C19 28 11 21 11 9 Z" fill="#E6EEF0" fillOpacity="0.5" />
+      <Path d="M14 19 H30 C28 25 24 29 22 31.5 C20 29 16 25 14 19 Z" fill="#D9B26B" />
+      <Line x1="22" y1="31.5" x2="22" y2="49" stroke="#D9B26B" strokeWidth="1" />
+      <Path d="M12.5 56.5 C14 50 18 47.5 22 47 C26 47.5 30 50 31.5 56.5 Z" fill="#D9B26B" />
+      <Path d="M14.5 12 C15 18 17 22 19.5 26" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      <Rect x="5" y="8" width="4" height="50" fill="#6E4428" />
+      <Rect x="35" y="8" width="4" height="50" fill="#6E4428" />
+      <Rect x="2" y="2" width="40" height="7" rx="2" fill="#8A5A35" />
+      <Rect x="2" y="57" width="40" height="7" rx="2" fill="#8A5A35" />
+    </G>
+  ),
+  inkwell: (
+    // tall cream quill in a small ink bottle with a gold label
+    <G>
+      <Path d="M27 55 C21 45 22 37 25 31 L28 31.5 L27 28.5 C30 22 37 13 50.5 4 C53 13 51.5 23 46 32 L42.5 32.5 L44 35.5 C41 42 36 48 31 52 L28.5 51 Z" fill="#F4EEE2" stroke="#3A2620" strokeWidth="1.2" strokeLinejoin="round" />
+      <Path d="M23.5 62 C27 46 37 22 50.5 4" stroke="#B8A88E" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+      <Rect x="16" y="58" width="16" height="3.5" rx="1.5" fill="#20242C" stroke="#3A2620" strokeWidth="1.1" />
+      <Rect x="18" y="61" width="12" height="6" rx="1.5" fill="#2A2F38" stroke="#3A2620" strokeWidth="1.1" />
+      <Path d="M8 72 C8 68 12 66 16 66 H32 C36 66 40 68 40 72 V90 C40 92.5 38 93.5 36 93.5 H12 C10 93.5 8 92.5 8 90 Z" fill="#2A2F38" stroke="#3A2620" strokeWidth="1.4" />
+      <Rect x="14.5" y="76" width="19" height="10" rx="1.5" fill="#C9A24E" stroke="#3A2620" strokeWidth="0.9" />
+      <Line x1="18" y1="81" x2="30" y2="81" stroke="#7A5A28" strokeWidth="0.9" />
+      <Path d="M12 71 V88" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="2" strokeLinecap="round" />
+    </G>
+  ),
+  telescope: (
+    <G>
+      <Line x1="44" y1="46" x2="20" y2="78" stroke="#8A5A35" strokeWidth="2.2" strokeLinecap="round" />
+      <Line x1="44" y1="46" x2="68" y2="78" stroke="#8A5A35" strokeWidth="2.2" strokeLinecap="round" />
+      <Line x1="44" y1="46" x2="44" y2="78" stroke="#8A5A35" strokeWidth="2.2" strokeLinecap="round" />
+      <G transform="rotate(-25 44 40)">
+        <Rect x="4" y="37" width="9" height="6" rx="1" fill="#9C7330" />
+        <Rect x="12" y="34" width="50" height="12" rx="2" fill="#C9A24E" />
+        <Rect x="26" y="34" width="3" height="12" fill="#8A6128" />
+        <Rect x="44" y="34" width="3" height="12" fill="#8A6128" />
+        <Rect x="60" y="31" width="20" height="18" rx="2" fill="#B8893A" />
+        <Ellipse cx="80" cy="40" rx="2" ry="7.5" fill="#6FA3C0" />
+        <Line x1="16" y1="37" x2="58" y2="37" stroke="#F1D9A0" strokeWidth="1.2" />
+      </G>
+      <Circle cx="44" cy="44" r="4" fill="#C9A24E" />
+    </G>
+  ),
+  victorianclock: (
+    // Victorian mantel clock: dark wood, brass trim, pendulum window
+    <G>
+      <Rect x="6" y="77" width="8" height="5" rx="1.5" fill="#C9A24E" stroke="#3A2620" strokeWidth="1" />
+      <Rect x="46" y="77" width="8" height="5" rx="1.5" fill="#C9A24E" stroke="#3A2620" strokeWidth="1" />
+      <Rect x="28" y="8" width="4" height="5" fill="#C9A24E" stroke="#3A2620" strokeWidth="0.9" />
+      <Circle cx="30" cy="6" r="3.5" fill="#C9A24E" stroke="#3A2620" strokeWidth="1.1" />
+      <Path d="M8 70 V36 C8 20 18 12 30 12 C42 12 52 20 52 36 V70 Z" fill="#6E3B20" stroke="#3A2620" strokeWidth="1.4" />
+      <Path d="M11 31 C6 27 8 20 13.5 21.5 M49 31 C54 27 52 20 46.5 21.5" stroke="#C9A24E" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      <Rect x="10" y="44" width="4" height="26" fill="#8A5A35" stroke="#3A2620" strokeWidth="0.8" />
+      <Rect x="46" y="44" width="4" height="26" fill="#8A5A35" stroke="#3A2620" strokeWidth="0.8" />
+      <Circle cx="30" cy="38" r="15" fill="#C9A24E" stroke="#3A2620" strokeWidth="1.2" />
+      <Circle cx="30" cy="38" r="12.5" fill="#F3EBDD" stroke="#3A2620" strokeWidth="0.8" />
+      <Line x1="30.00" y1="27.50" x2="30.00" y2="29.80" stroke="#3A2620" strokeWidth="1.3" />
+      <Line x1="35.25" y1="28.91" x2="34.65" y2="29.95" stroke="#3A2620" strokeWidth="0.8" />
+      <Line x1="39.09" y1="32.75" x2="38.05" y2="33.35" stroke="#3A2620" strokeWidth="0.8" />
+      <Line x1="40.50" y1="38.00" x2="38.20" y2="38.00" stroke="#3A2620" strokeWidth="1.3" />
+      <Line x1="39.09" y1="43.25" x2="38.05" y2="42.65" stroke="#3A2620" strokeWidth="0.8" />
+      <Line x1="35.25" y1="47.09" x2="34.65" y2="46.05" stroke="#3A2620" strokeWidth="0.8" />
+      <Line x1="30.00" y1="48.50" x2="30.00" y2="46.20" stroke="#3A2620" strokeWidth="1.3" />
+      <Line x1="24.75" y1="47.09" x2="25.35" y2="46.05" stroke="#3A2620" strokeWidth="0.8" />
+      <Line x1="20.91" y1="43.25" x2="21.95" y2="42.65" stroke="#3A2620" strokeWidth="0.8" />
+      <Line x1="19.50" y1="38.00" x2="21.80" y2="38.00" stroke="#3A2620" strokeWidth="1.3" />
+      <Line x1="20.91" y1="32.75" x2="21.95" y2="33.35" stroke="#3A2620" strokeWidth="0.8" />
+      <Line x1="24.75" y1="28.91" x2="25.35" y2="29.95" stroke="#3A2620" strokeWidth="0.8" />
+      <Line x1="30" y1="38" x2="30" y2="30" stroke="#2A1A12" strokeWidth="1.5" strokeLinecap="round" />
+      <Line x1="30" y1="38" x2="35.5" y2="41" stroke="#2A1A12" strokeWidth="1.5" strokeLinecap="round" />
+      <Circle cx="30" cy="38" r="1.3" fill="#C9A24E" stroke="#2A1A12" strokeWidth="0.6" />
+      <Rect x="21" y="56" width="18" height="12" rx="2" fill="#2A1A12" stroke="#C9A24E" strokeWidth="1.1" />
+      <Line x1="30" y1="57" x2="30" y2="62.5" stroke="#C9A24E" strokeWidth="0.9" />
+      <Circle cx="30" cy="64" r="2.5" fill="#C9A24E" />
+      <Rect x="3" y="69" width="54" height="9" rx="2" fill="#5A3520" stroke="#3A2620" strokeWidth="1.4" />
+      <Line x1="6" y1="72.5" x2="54" y2="72.5" stroke="#C9A24E" strokeWidth="0.9" />
+    </G>
+  ),
+  crow: (
+    // upright black crow, head turned to look right
+    <G>
+      <Line x1="21" y1="60" x2="17" y2="72" stroke="#5A5E68" strokeWidth="2.2" strokeLinecap="round" />
+      <Line x1="28" y1="62" x2="28" y2="72" stroke="#5A5E68" strokeWidth="2.2" strokeLinecap="round" />
+      <Path d="M10 73 H22 M14 73 L11 70.5 M21.5 73 H34 M28 73 L25 70.5" stroke="#5A5E68" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <Path d="M10 40 C8 24 13 11 23 7.5 C31 5 37.5 9.5 39.5 17 C43.5 27 46 39 44.5 51 C47.5 57 50 65 50.5 72 L40.5 64.5 C34 66.5 22 64.5 16 58 C11.5 52.5 10 46 10 40 Z" fill="#23232D" stroke="#0F0F14" strokeWidth="1.4" strokeLinejoin="round" />
+      <Path d="M31 26 C40 30 44.5 43 42.5 58 C36.5 56 31 48.5 29 40.5 C28 34 28.5 30 31 26 Z" fill="#2D2D3A" stroke="#0F0F14" strokeWidth="0.9" />
+      <Path d="M33 34 C37 39 39.5 46 40 53 M31 40 C33.5 45 35.5 50 36.5 55" stroke="#45455A" strokeWidth="0.8" fill="none" />
+      <Path d="M14 30 C15 36 15 42 17 47 M19 34 C20 40 21 45 23 50 M13 46 C15 51 17 54 20 57" stroke="#3A3A4C" strokeWidth="0.8" fill="none" strokeLinecap="round" />
+      <Path d="M17 11 C20 7.5 24.5 6.5 28 7.5" stroke="#3A3A4C" strokeWidth="1" fill="none" strokeLinecap="round" />
+      <Path d="M30.5 13 C36 10.5 44 11.5 48.5 16.5 C44 18 38 19 32 20.5 C30 18.5 29.5 15 30.5 13 Z" fill="#4A4E58" stroke="#0F0F14" strokeWidth="1.1" strokeLinejoin="round" />
+      <Path d="M32.5 17.5 C38 16.5 43 16.3 47 16.6" stroke="#0F0F14" strokeWidth="0.7" fill="none" />
+      <Circle cx="25" cy="13" r="2.3" fill="#E8E6E0" />
+      <Circle cx="25.5" cy="13.2" r="1.2" fill="#0A0A0E" />
     </G>
   ),
 };

@@ -10,14 +10,9 @@ export interface DecorationKindInfo {
 /** Built-in decorations. Keys are stored in the database: never rename an existing key. */
 export const SHELF_DECORATIONS = {
   plant: { labelKey: 'deco.plant', width: 70, height: 110 },
-  cactus: { labelKey: 'deco.cactus', width: 44, height: 86 },
-  vase: { labelKey: 'deco.vase', width: 50, height: 120 },
   candle: { labelKey: 'deco.candle', width: 34, height: 82 },
-  frame: { labelKey: 'deco.frame', width: 66, height: 80 },
-  globe: { labelKey: 'deco.globe', width: 64, height: 104 },
+  globe: { labelKey: 'deco.globe', width: 66, height: 80 },
   clock: { labelKey: 'deco.clock', width: 62, height: 72 },
-  mug: { labelKey: 'deco.mug', width: 52, height: 50 },
-  cat: { labelKey: 'deco.cat', width: 56, height: 80 },
   bookstack: { labelKey: 'deco.bookstack', width: 92, height: 58 },
   lamp: { labelKey: 'deco.lamp', width: 58, height: 130 },
   bookend: { labelKey: 'deco.bookend', width: 30, height: 100 },
@@ -26,6 +21,11 @@ export const SHELF_DECORATIONS = {
   typewriter: { labelKey: 'deco.typewriter', width: 96, height: 66 },
   candelabra: { labelKey: 'deco.candelabra', width: 66, height: 112 },
   armillary: { labelKey: 'deco.armillary', width: 66, height: 112 },
+  hourglass: { labelKey: 'deco.hourglass', width: 44, height: 66 },
+  inkwell: { labelKey: 'deco.inkwell', width: 56, height: 96 },
+  telescope: { labelKey: 'deco.telescope', width: 88, height: 80 },
+  crow: { labelKey: 'deco.crow', width: 52, height: 76 },
+  victorianclock: { labelKey: 'deco.victorianclock', width: 60, height: 82 },
 } as const satisfies Record<string, DecorationKindInfo>;
 
 export type DecorationKind = keyof typeof SHELF_DECORATIONS;

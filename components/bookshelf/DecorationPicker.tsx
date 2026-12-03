@@ -1,5 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { BottomSheet, ThemedText } from '@/components/common';
+import { BottomSheet } from '@/components/common';
 import { DECORATION_KINDS, SHELF_DECORATIONS, type DecorationKind } from '@/constants/decorations';
 import { useI18n } from '@/i18n/LanguageProvider';
 import { useTheme } from '@/theme';
@@ -29,7 +29,7 @@ export function DecorationPicker({ shelfName, onPick, onClose }: DecorationPicke
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.grid, { paddingHorizontal: spacing.lg, gap: spacing.sm }]}>
         {DECORATION_KINDS.map((kind) => {
           const info = SHELF_DECORATIONS[kind];
-          const scale = Math.min(1, (TILE - 12) / Math.max(info.width, info.height));
+          const scale = Math.min(1, (TILE - 10) / Math.max(info.width, info.height));
           return (
             <Pressable
               key={kind}
@@ -44,9 +44,6 @@ export function DecorationPicker({ shelfName, onPick, onClose }: DecorationPicke
               <View style={styles.art}>
                 <DecorationArt kind={kind} scale={scale} />
               </View>
-              <ThemedText variant="caption" color="textSecondary" numberOfLines={1} align="center">
-                {t(info.labelKey)}
-              </ThemedText>
             </Pressable>
           );
         })}
@@ -58,6 +55,6 @@ export function DecorationPicker({ shelfName, onPick, onClose }: DecorationPicke
 const styles = StyleSheet.create({
   scroll: { flexGrow: 0 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', paddingBottom: 8 },
-  tile: { width: TILE + 8, paddingVertical: 6, alignItems: 'center', borderWidth: StyleSheet.hairlineWidth },
-  art: { height: TILE - 8, justifyContent: 'flex-end', alignItems: 'center' },
+  tile: { width: TILE + 8, height: TILE + 8, justifyContent: 'center', alignItems: 'center', borderWidth: StyleSheet.hairlineWidth },
+  art: { height: TILE, justifyContent: 'center', alignItems: 'center' },
 });

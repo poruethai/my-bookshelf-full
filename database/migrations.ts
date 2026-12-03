@@ -111,6 +111,26 @@ export const MIGRATIONS: readonly Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_shelf_decorations_shelf ON shelf_decorations (shelf_id, sort_order);
     `,
   },
+  {
+    // Six trial decoration kinds were dropped again: remove any that were placed.
+    version: 4,
+    up: `DELETE FROM shelf_decorations WHERE kind IN ('apothecary', 'scroll', 'owl', 'belljar', 'musicbox', 'crackedvase');`,
+  },
+  {
+    // The film camera decoration was dropped too.
+    version: 5,
+    up: `DELETE FROM shelf_decorations WHERE kind = 'camera';`,
+  },
+  {
+    // The pothos plant decoration was dropped as well.
+    version: 6,
+    up: `DELETE FROM shelf_decorations WHERE kind = 'pothos';`,
+  },
+  {
+    // Trimmed the original set: cactus, lily vase, picture frame, mug and cat are gone.
+    version: 7,
+    up: `DELETE FROM shelf_decorations WHERE kind IN ('cactus', 'vase', 'frame', 'mug', 'cat');`,
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0;
