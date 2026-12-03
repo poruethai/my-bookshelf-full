@@ -1,109 +1,11 @@
 import { ImagePlus } from 'lucide-react-native';
-import { memo, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 import { useI18n } from '@/i18n/LanguageProvider';
 import { useImageUri } from '@/hooks/useImageUri';
 import { useTheme } from '@/theme';
 import type { BookWithDetails } from '@/types/book';
-import { useShelfDrag } from './ShelfDragContext';
 import type { SpineSize } from './spineLayout';
-
-interface BookSpineProps {
-  book: BookWithDetails;
-  size: SpineSize;
-  onPress: (book: BookWithDetails) => void;
-  onLongPress: (book: BookWithDetails) => void;
-}
-
-/** Hold this long before a book lifts off the shelf. */
-const LIFT_DELAY = 350;
-/** Finger travel below this counts as a plain long press (opens the menu). */
-const MOVE_SLOP = 10;
-
-/**
- * One book standing on the shelf, showing the user's real spine photo.
- * Tap opens it. Long-press and drag moves it (inside the bookshelf);
- * long-press and release without moving opens the menu.
- */
-export const BookSpine = memo(function BookSpine({ book, size, onPress, onLongPress }: BookSpineProps) {
-  const { t } = useI18n();
-  const drag = useShelfDrag();
-  const lift = useSharedValue(0);
-  const fallbackDragged = useSharedValue(-1);
-  const draggedId = drag?.draggedId ?? fallbackDragged;
-
-  const gesture = useMemo(() => {
-    const tap = Gesture.Tap()
-      .maxDuration(LIFT_DELAY)
-      .onBegin(() => {
-        lift.set(withSpring(1, { damping: 14, stiffness: 220 }));
-      })
-      .onEnd((_e, success) => {
-        if (success) scheduleOnRN(onPress, book);
-      })
-      .onFinalize(() => {
-        lift.set(withTiming(0, { duration: 180 }));
-      });
-
-    if (!drag) {
-      const hold = Gesture.LongPress()
-        .minDuration(LIFT_DELAY)
-        .onStart(() => {
-          scheduleOnRN(onLongPress, book);
-        });
-      return Gesture.Exclusive(hold, tap);
-    }
-
-    const { fingerX, fingerY, touchX, touchY, begin, end } = drag;
-    const pan = Gesture.Pan()
-      .activateAfterLongPress(LIFT_DELAY)
-      .minDistance(0)
-      .onStart((e) => {
-        touchX.set(e.x);
-        touchY.set(e.y);
-        fingerX.set(e.absoluteX);
-        fingerY.set(e.absoluteY);
-        draggedId.set(book.id);
-        scheduleOnRN(begin, book, size);
-      })
-      .onUpdate((e) => {
-        fingerX.set(e.absoluteX);
-        fingerY.set(e.absoluteY);
-      })
-      .onFinalize((e, success) => {
-        if (draggedId.get() !== book.id) return; // never lifted (a tap or a scroll)
-        const moved = Math.hypot(e.translationX, e.translationY) > MOVE_SLOP;
-        scheduleOnRN(end, book, !success ? 'cancel' : moved ? 'drop' : 'menu');
-      });
-    return Gesture.Race(pan, tap);
-  }, [book, size, drag, draggedId, lift, onPress, onLongPress]);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: draggedId.get() === book.id ? 0.25 : 1,
-    transform: [{ translateY: -lift.get() * 6 }, { scale: 1 + lift.get() * 0.02 }],
-  }));
-
-  const label = book.author ? t('spine.by', { title: book.title, author: book.author }) : book.title;
-
-  return (
-    <GestureDetector gesture={gesture}>
-      <Animated.View
-        style={animatedStyle}
-        accessible
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityHint={t('spine.hint')}
-        accessibilityActions={[{ name: 'activate' }, { name: 'longpress' }]}
-        onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'longpress' ? onLongPress(book) : onPress(book))}
-      >
-        <SpineFace book={book} size={size} />
-      </Animated.View>
-    </GestureDetector>
-  );
-});
 
 /** The look of a spine: the user's photo, or a clearly-marked placeholder asking for one. */
 export function SpineFace({ book, size }: { book: BookWithDetails; size: SpineSize }) {

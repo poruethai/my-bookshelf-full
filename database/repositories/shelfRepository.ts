@@ -1,6 +1,7 @@
 import type { Shelf, ShelfWithCount } from '@/types/book';
 import { nowIso } from '../time';
 import type { Db } from '../types';
+import { nextShelfPosition } from './decorationRepository';
 import { mapShelf, type ShelfRow } from './rows';
 
 export const shelfRepository = {
@@ -51,14 +52,11 @@ export const shelfRepository = {
       bookId,
     ]);
     if (current?.shelf_id === shelfId) return;
-    const max = await db.getFirstAsync<{ m: number | null }>(
-      'SELECT MAX(sort_order) AS m FROM book_shelves WHERE shelf_id = ?',
-      [shelfId],
-    );
+    const position = await nextShelfPosition(db, shelfId);
     await db.runAsync(
       `INSERT INTO book_shelves (book_id, shelf_id, sort_order) VALUES (?, ?, ?)
        ON CONFLICT (book_id) DO UPDATE SET shelf_id = excluded.shelf_id, sort_order = excluded.sort_order`,
-      [bookId, shelfId, (max?.m ?? -1) + 1],
+      [bookId, shelfId, position],
     );
   },
 

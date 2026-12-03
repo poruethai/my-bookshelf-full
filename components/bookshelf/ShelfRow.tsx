@@ -1,14 +1,16 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Sparkles } from 'lucide-react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { ThemedText } from '@/components/common';
+import { decorationInfo } from '@/constants/decorations';
 import { shelfBackgroundFor } from '@/constants/shelfBackgrounds';
 import { woodToneFor } from '@/constants/shelfColors';
 import { useI18n } from '@/i18n/LanguageProvider';
 import { useTheme } from '@/theme';
-import type { BookWithDetails, ShelfWithBooks } from '@/types/book';
-import { BookSpine } from './BookSpine';
+import { shelfItemId, type ShelfItem, type ShelfWithBooks } from '@/types/book';
 import { useShelfDrag, type DropRowMeta, type ViewHandle } from './ShelfDragContext';
 import { computeSpineSize, packIntoRows } from './spineLayout';
+import { ShelfItemView } from './ShelfItemView';
 import { WoodPlank } from './WoodPlank';
 
 interface ShelfRowProps {
@@ -16,17 +18,20 @@ interface ShelfRowProps {
   /** Position of the shelf in the bookcase, used to order drop rows */
   shelfIndex: number;
   innerWidth: number;
-  onPressBook: (book: BookWithDetails) => void;
-  onLongPressBook: (book: BookWithDetails) => void;
+  onPressItem: (item: ShelfItem) => void;
+  onAddDecoration: (shelf: ShelfWithBooks) => void;
 }
 
-/** One named shelf. Books wrap onto additional planks when they don't fit the width. */
-export function ShelfRow({ shelf, shelfIndex, innerWidth, onPressBook, onLongPressBook }: ShelfRowProps) {
+/** One named shelf. Books and decorations wrap onto additional planks when they don't fit the width. */
+export function ShelfRow({ shelf, shelfIndex, innerWidth, onPressItem, onAddDecoration }: ShelfRowProps) {
   const { bookshelf, colors, spacing, fontFamily } = useTheme();
   const { t, shelfName } = useI18n();
   const tone = woodToneFor(shelf.color);
   const background = shelfBackgroundFor(shelf.background);
-  const placed = shelf.books.map((book) => ({ book, size: computeSpineSize(book) }));
+  const placed = shelf.items.map((item) => ({
+    book: item,
+    size: item.type === 'book' ? computeSpineSize(item.book) : decorationInfo(item.decoration.kind),
+  }));
   const rows = packIntoRows(placed, innerWidth, bookshelf.spineGap);
 
   return (
@@ -51,6 +56,15 @@ export function ShelfRow({ shelf, shelfIndex, innerWidth, onPressBook, onLongPre
         <ThemedText variant="caption" style={{ marginLeft: spacing.sm, color: background.textMuted }}>
           {t('common.books', { count: shelf.books.length })}
         </ThemedText>
+        <Pressable
+          onPress={() => onAddDecoration(shelf)}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={t('deco.add')}
+          style={[styles.addDeco, { borderColor: background.plaqueBorder, backgroundColor: background.plaque }]}
+        >
+          <Sparkles size={14} color={background.textMuted} strokeWidth={1.8} />
+        </Pressable>
       </View>
 
       {rows.map((row, rowIndex) => {
@@ -68,7 +82,7 @@ export function ShelfRow({ shelf, shelfIndex, innerWidth, onPressBook, onLongPre
                 order: shelfIndex * 1000 + rowIndex,
                 padding: bookshelf.shelfPaddingHorizontal,
                 gap: bookshelf.spineGap,
-                ids: row.map((item) => item.book.id),
+                ids: row.map((item) => shelfItemId(item.book)),
                 widths: row.map((item) => item.size.width),
               }}
             >
@@ -79,8 +93,8 @@ export function ShelfRow({ shelf, shelfIndex, innerWidth, onPressBook, onLongPre
                   </ThemedText>
                 </View>
               ) : (
-                row.map(({ book, size }) => (
-                  <BookSpine key={book.id} book={book} size={size} onPress={onPressBook} onLongPress={onLongPressBook} />
+                row.map(({ book: item, size }) => (
+                  <ShelfItemView key={shelfItemId(item)} item={item} size={size} onPress={onPressItem} />
                 ))
               )}
               {/* back-wall shadow just above the plank */}
@@ -94,7 +108,7 @@ export function ShelfRow({ shelf, shelfIndex, innerWidth, onPressBook, onLongPre
   );
 }
 
-/** A plank row that the bookshelf can measure, so dragged books can be dropped into it. */
+/** A plank row that the bookshelf can measure, so dragged items can be dropped into it. */
 function DropZone({ meta, style, children }: { meta: DropRowMeta; style: StyleProp<ViewStyle>; children: ReactNode }) {
   const drag = useShelfDrag();
   const view = useRef<ViewHandle>(null);
@@ -124,6 +138,7 @@ function DropZone({ meta, style, children }: { meta: DropRowMeta; style: StylePr
 
 const styles = StyleSheet.create({
   labelRow: { flexDirection: 'row', alignItems: 'center' },
+  addDeco: { marginLeft: 'auto', width: 28, height: 24, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   plaque: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2, maxWidth: '70%' },
   plaqueText: { fontWeight: '400', letterSpacing: 0.3 },
   books: { flexDirection: 'row', alignItems: 'flex-end' },

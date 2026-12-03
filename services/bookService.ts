@@ -12,7 +12,6 @@ export type ImageChanges = Record<BookImageType, ImageChange>;
 
 export { ValidationError } from './errors';
 import { ValidationError } from './errors';
-import { insertAt } from '@/components/bookshelf/dragLayout';
 
 export function validateBookInput(input: BookInput): BookInput {
   const title = input.title.trim();
@@ -109,16 +108,6 @@ export const bookService = {
 
   async moveToShelf(db: Db, bookId: number, shelfId: number): Promise<void> {
     await shelfRepository.placeBook(db, bookId, shelfId);
-    notifyDataChanged();
-  },
-
-  /** Puts a book on a shelf at a position (counted without the book itself), e.g. after a drag on the bookshelf. */
-  async moveBook(db: Db, bookId: number, shelfId: number, index: number): Promise<void> {
-    await db.withTransactionAsync(async () => {
-      await shelfRepository.placeBook(db, bookId, shelfId);
-      const ids = await shelfRepository.bookIdsOnShelf(db, shelfId);
-      await shelfRepository.setBookOrder(db, shelfId, insertAt(ids, bookId, index));
-    });
     notifyDataChanged();
   },
 

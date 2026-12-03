@@ -1,7 +1,9 @@
 import { notifyDataChanged } from '@/database/events';
-import { shelfRepository } from '@/database/repositories';
+import { decorationRepository, setShelfItemOrder, shelfItemIds, shelfRepository } from '@/database/repositories';
 import type { Db } from '@/database/types';
 import { translate } from '@/i18n';
+import { insertAt } from '@/components/bookshelf/dragLayout';
+import { isDecorationKind } from '@/constants/decorations';
 import { ValidationError } from './errors';
 
 function cleanName(name: string): string {
@@ -35,7 +37,33 @@ export const shelfService = {
     await db.withTransactionAsync(async () => {
       const bookIds = await shelfRepository.bookIdsOnShelf(db, id);
       for (const bookId of bookIds) await shelfRepository.placeBook(db, bookId, target.id);
+      for (const decorationId of await decorationRepository.idsOnShelf(db, id)) await decorationRepository.place(db, decorationId, target.id);
       await shelfRepository.delete(db, id);
+    });
+    notifyDataChanged();
+  },
+
+  async addDecoration(db: Db, shelfId: number, kind: string): Promise<void> {
+    if (!isDecorationKind(kind)) throw new ValidationError(translate('common.error'));
+    await decorationRepository.insert(db, shelfId, kind);
+    notifyDataChanged();
+  },
+
+  async removeDecoration(db: Db, id: number): Promise<void> {
+    await decorationRepository.delete(db, id);
+    notifyDataChanged();
+  },
+
+  /**
+   * Puts a book (positive id) or decoration (negative id) on a shelf at a position
+   * counted without the item itself, e.g. after a drag on the bookshelf.
+   */
+  async moveItem(db: Db, itemId: number, shelfId: number, index: number): Promise<void> {
+    await db.withTransactionAsync(async () => {
+      if (itemId > 0) await shelfRepository.placeBook(db, itemId, shelfId);
+      else await decorationRepository.place(db, -itemId, shelfId);
+      const ids = await shelfItemIds(db, shelfId);
+      await setShelfItemOrder(db, shelfId, insertAt(ids, itemId, index));
     });
     notifyDataChanged();
   },

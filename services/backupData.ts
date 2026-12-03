@@ -69,6 +69,14 @@ export interface BackupNote {
   updated_at: string;
 }
 
+export interface BackupDecoration {
+  id: number;
+  shelf_id: number;
+  kind: string;
+  sort_order: number;
+  created_at: string;
+}
+
 export interface BackupSetting {
   key: string;
   value: string;
@@ -86,6 +94,8 @@ export interface BackupFile {
     reading_sessions: BackupSession[];
     book_notes: BackupNote[];
     app_settings: BackupSetting[];
+    /** Added later: missing in older backups */
+    shelf_decorations?: BackupDecoration[];
   };
 }
 
@@ -109,6 +119,7 @@ export async function buildBackup(db: Db, readImage: ReadImage): Promise<BackupF
       reading_sessions: await db.getAllAsync<BackupSession>('SELECT * FROM reading_sessions ORDER BY id'),
       book_notes: await db.getAllAsync<BackupNote>('SELECT * FROM book_notes ORDER BY id'),
       app_settings: await db.getAllAsync<BackupSetting>('SELECT * FROM app_settings ORDER BY key'),
+      shelf_decorations: await db.getAllAsync<BackupDecoration>('SELECT * FROM shelf_decorations ORDER BY id'),
     },
   };
 }
@@ -147,7 +158,11 @@ const SHAPES = {
   reading_sessions: { id: isInt, book_id: isInt, start_page: isInt, end_page: isInt, started_at: isStr, ended_at: isNullableStr },
   book_notes: { id: isInt, book_id: isInt, content: isStr, created_at: isStr, updated_at: isStr },
   app_settings: { key: isStr, value: isStr },
+  shelf_decorations: { id: isInt, shelf_id: isInt, kind: isStr, sort_order: isInt, created_at: isStr },
 } satisfies Record<keyof BackupFile['data'], Shape>;
+
+/** Tables that older backups may not have. */
+const OPTIONAL_TABLES: ReadonlySet<string> = new Set(['shelf_decorations']);
 
 export class BackupFormatError extends Error {}
 
@@ -168,6 +183,7 @@ export function parseBackup(json: string): BackupFile {
   if (!isRecord(data)) throw new BackupFormatError(translate('backup.incomplete'));
   for (const [table, shape] of Object.entries(SHAPES)) {
     const rows = data[table];
+    if (rows === undefined && OPTIONAL_TABLES.has(table)) continue;
     if (!Array.isArray(rows) || !rows.every((row) => matches(row, shape))) {
       throw new BackupFormatError(translate('backup.badTable', { table }));
     }
@@ -195,7 +211,7 @@ export async function restoreBackupData(db: Db, backup: BackupFile): Promise<voi
   const d = backup.data;
   await db.withTransactionAsync(async () => {
     await db.execAsync(
-      'DELETE FROM book_notes; DELETE FROM reading_sessions; DELETE FROM book_shelves; DELETE FROM book_images; DELETE FROM books; DELETE FROM shelves; DELETE FROM app_settings;',
+      'DELETE FROM shelf_decorations; DELETE FROM book_notes; DELETE FROM reading_sessions; DELETE FROM book_shelves; DELETE FROM book_images; DELETE FROM books; DELETE FROM shelves; DELETE FROM app_settings;',
     );
     const run = async (table: keyof BackupFile['data'], rows: object[], columns: string[]) => {
       for (const p of insertRows(db, table, rows as Rec[], columns)) await p;
@@ -210,6 +226,7 @@ export async function restoreBackupData(db: Db, backup: BackupFile): Promise<voi
     await run('reading_sessions', d.reading_sessions, ['id', 'book_id', 'start_page', 'end_page', 'started_at', 'ended_at']);
     await run('book_notes', d.book_notes, ['id', 'book_id', 'content', 'created_at', 'updated_at']);
     await run('app_settings', d.app_settings, ['key', 'value']);
+    await run('shelf_decorations', d.shelf_decorations ?? [], ['id', 'shelf_id', 'kind', 'sort_order', 'created_at']);
     if (d.shelves.length === 0) {
       await db.runAsync("INSERT INTO shelves (name, color, sort_order, created_at) VALUES (?, 'oak', 0, ?)", [
         translate('shelf.defaultName'),

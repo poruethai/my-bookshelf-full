@@ -119,8 +119,30 @@ export interface BookQuery {
   shelfId?: number | null;
 }
 
+/** A decoration standing on a shelf. `kind` is a key of SHELF_DECORATIONS. */
+export interface ShelfDecoration {
+  id: number;
+  shelfId: number;
+  kind: string;
+  sortOrder: number;
+}
+
 export interface ShelfWithBooks extends ShelfWithCount {
   books: BookWithDetails[];
+  decorations: ShelfDecoration[];
+  /** Books and decorations together, in shelf order */
+  items: ShelfItem[];
+}
+
+/** Anything standing on a shelf, in shelf order. */
+export type ShelfItem = { type: 'book'; book: BookWithDetails } | { type: 'decoration'; decoration: ShelfDecoration };
+
+/**
+ * One number space for books and decorations on a shelf, used by drag & drop:
+ * books keep their id, decorations use their negative id. 0 means "none".
+ */
+export function shelfItemId(item: ShelfItem): number {
+  return item.type === 'book' ? item.book.id : -item.decoration.id;
 }
 
 export interface ReadingSessionInput {

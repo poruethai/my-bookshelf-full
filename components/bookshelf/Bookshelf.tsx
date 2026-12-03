@@ -9,19 +9,19 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import { useTheme } from '@/theme';
-import type { BookWithDetails, ShelfWithBooks } from '@/types/book';
-import { SpineFace } from './BookSpine';
+import { shelfItemId, type ShelfItem, type ShelfWithBooks } from '@/types/book';
 import { findDropTarget, type DropRow, type DropTarget } from './dragLayout';
 import { ShelfDragContext, type DropRowMeta, type ShelfDrag, type ViewHandle } from './ShelfDragContext';
+import { ShelfItemFace } from './ShelfItemView';
 import { ShelfRow } from './ShelfRow';
 import type { SpineSize } from './spineLayout';
 
 interface BookshelfProps {
   shelves: ShelfWithBooks[];
-  onPressBook: (book: BookWithDetails) => void;
-  onLongPressBook: (book: BookWithDetails) => void;
-  /** A book was dragged to `index` on `shelfId` (index counted without the book itself) */
-  onMoveBook: (book: BookWithDetails, shelfId: number, index: number) => void;
+  onPressItem: (item: ShelfItem) => void;
+  onAddDecoration: (shelf: ShelfWithBooks) => void;
+  /** An item was dragged to `index` on `shelfId` (index counted without the item itself) */
+  onMoveItem: (itemId: number, shelfId: number, index: number) => void;
   refreshControl?: ReactElement<RefreshControlProps>;
   bottomInset?: number;
 }
@@ -32,7 +32,7 @@ const EDGE = 70;
 const MAX_SCROLL_SPEED = 12;
 
 /** The wooden bookcase: frame, dark back panel and one ShelfRow per shelf. Scrolls vertically. */
-export function Bookshelf({ shelves, onPressBook, onLongPressBook, onMoveBook, refreshControl, bottomInset = 0 }: BookshelfProps) {
+export function Bookshelf({ shelves, onPressItem, onAddDecoration, onMoveItem, refreshControl, bottomInset = 0 }: BookshelfProps) {
   const { bookshelf, colors, palette, shadows } = useTheme();
   const { width } = useWindowDimensions();
   const caseWidth = Math.min(width, 720) - OUTER_MARGIN * 2;
@@ -43,7 +43,7 @@ export function Bookshelf({ shelves, onPressBook, onLongPressBook, onMoveBook, r
   const hostRef = useRef<ViewHandle>(null);
   const rowsRef = useRef(new Map<string, { view: ViewHandle; meta: DropRowMeta }>());
 
-  const draggedId = useSharedValue(-1);
+  const draggedId = useSharedValue(0);
   const fingerX = useSharedValue(0);
   const fingerY = useSharedValue(0);
   const touchX = useSharedValue(0);
@@ -52,11 +52,11 @@ export function Bookshelf({ shelves, onPressBook, onLongPressBook, onMoveBook, r
   const rows = useSharedValue<DropRow[]>([]);
   const scrollAtStart = useSharedValue(0);
   const target = useSharedValue<DropTarget | null>(null);
-  const [ghost, setGhost] = useState<{ book: BookWithDetails; size: SpineSize } | null>(null);
+  const [ghost, setGhost] = useState<{ item: ShelfItem; size: SpineSize } | null>(null);
 
   // While dragging: scroll near the edges and keep the drop target up to date.
   const frame = useFrameCallback(() => {
-    if (draggedId.get() < 0) return;
+    if (draggedId.get() === 0) return;
     const { y, height } = host.get();
     const local = fingerY.get() - y;
     let speed = 0;
@@ -86,19 +86,19 @@ export function Bookshelf({ shelves, onPressBook, onLongPressBook, onMoveBook, r
       fingerY,
       touchX,
       touchY,
-      begin: (book, size) => {
-        setGhost({ book, size });
+      begin: (item, size) => {
+        setGhost({ item, size });
         measureAll();
         frame.setActive(true);
       },
-      end: (book, result) => {
+      end: (item, result) => {
         frame.setActive(false);
         const drop = target.get();
-        draggedId.set(-1);
+        draggedId.set(0);
         target.set(null);
         rows.set([]);
         setGhost(null);
-        if (result === 'drop' && drop) onMoveBook(book, drop.shelfId, drop.index);
+        if (result === 'drop' && drop) onMoveItem(shelfItemId(item), drop.shelfId, drop.index);
       },
       registerRow: (key, view, meta) => {
         rowsRef.current.set(key, { view, meta });
@@ -107,11 +107,11 @@ export function Bookshelf({ shelves, onPressBook, onLongPressBook, onMoveBook, r
         };
       },
     }),
-    [draggedId, fingerX, fingerY, touchX, touchY, measureAll, frame, target, rows, onMoveBook],
+    [draggedId, fingerX, fingerY, touchX, touchY, measureAll, frame, target, rows, onMoveItem],
   );
 
   const ghostStyle = useAnimatedStyle(() => ({
-    opacity: draggedId.get() < 0 ? 0 : 1,
+    opacity: draggedId.get() === 0 ? 0 : 1,
     transform: [
       { translateX: fingerX.get() - host.get().x - touchX.get() },
       { translateY: fingerY.get() - host.get().y - touchY.get() - 10 },
@@ -158,8 +158,8 @@ export function Bookshelf({ shelves, onPressBook, onLongPressBook, onMoveBook, r
                     shelf={shelf}
                     shelfIndex={index}
                     innerWidth={innerWidth}
-                    onPressBook={onPressBook}
-                    onLongPressBook={onLongPressBook}
+                    onPressItem={onPressItem}
+                    onAddDecoration={onAddDecoration}
                   />
                 ))}
               </View>
@@ -175,7 +175,7 @@ export function Bookshelf({ shelves, onPressBook, onLongPressBook, onMoveBook, r
         <Animated.View pointerEvents="none" style={[styles.marker, { backgroundColor: palette.amber }, markerStyle]} />
         {ghost ? (
           <Animated.View pointerEvents="none" style={[styles.ghost, shadows.lg, ghostStyle]}>
-            <SpineFace book={ghost.book} size={ghost.size} />
+            <ShelfItemFace item={ghost.item} size={ghost.size} />
           </Animated.View>
         ) : null}
       </View>

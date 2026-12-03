@@ -1,4 +1,5 @@
 export { bookRepository } from './bookRepository';
+export { decorationRepository, setShelfItemOrder, shelfItemIds } from './decorationRepository';
 export { imageRepository } from './imageRepository';
 export { noteRepository } from './noteRepository';
 export { sessionRepository } from './sessionRepository';

@@ -3,40 +3,50 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { LibraryBig, Plus } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Alert, RefreshControl, StyleSheet, View } from 'react-native';
-import { BookActionSheet } from '@/components/bookshelf/BookActionSheet';
 import { Bookshelf } from '@/components/bookshelf/Bookshelf';
+import { DecorationPicker } from '@/components/bookshelf/DecorationPicker';
 import { Button, ErrorState, IconButton, LoadingState, Screen, ScreenHeader, ThemedText } from '@/components/common';
 import { useI18n } from '@/i18n/LanguageProvider';
 import { useBookshelf } from '@/hooks/useBooks';
-import { bookService } from '@/services/bookService';
+import { decorationInfo, type DecorationKind } from '@/constants/decorations';
+import { shelfService } from '@/services/shelfService';
 import { useTheme } from '@/theme';
-import type { BookWithDetails } from '@/types/book';
+import type { ShelfItem, ShelfWithBooks } from '@/types/book';
 
 export default function BookshelfScreen() {
   const db = useSQLiteContext();
   const { colors, spacing, radius } = useTheme();
   const { data: shelves, loading, error, reload } = useBookshelf();
-  const [selected, setSelected] = useState<BookWithDetails | null>(null);
-  const { t } = useI18n();
+  const [decorating, setDecorating] = useState<ShelfWithBooks | null>(null);
+  const { t, shelfName } = useI18n();
 
   const totalBooks = useMemo(() => (shelves ?? []).reduce((n, s) => n + s.books.length, 0), [shelves]);
   const missingSpines = useMemo(
     () => (shelves ?? []).reduce((n, s) => n + s.books.filter((b) => !b.spine).length, 0),
     [shelves],
   );
-  const position = useMemo(() => {
-    if (!selected || !shelves) return null;
-    const shelf = shelves.find((s) => s.id === selected.shelfId);
-    if (!shelf) return null;
-    return { index: shelf.books.findIndex((b) => b.id === selected.id), count: shelf.books.length };
-  }, [selected, shelves]);
 
   const openAddBook = () => router.push('/add-book');
-  const openBook = (book: BookWithDetails) => router.push({ pathname: '/book/[id]', params: { id: String(book.id) } });
-  const moveBook = (book: BookWithDetails, shelfId: number, index: number) => {
-    bookService.moveBook(db, book.id, shelfId, index).catch((e: unknown) => {
+  const run = (task: Promise<void>) =>
+    task.catch((e: unknown) => {
       Alert.alert(t('common.failed'), e instanceof Error ? e.message : t('common.error'));
     });
+
+  const pressItem = (item: ShelfItem) => {
+    if (item.type === 'book') {
+      router.push({ pathname: '/book/[id]', params: { id: String(item.book.id) } });
+      return;
+    }
+    const { decoration } = item;
+    Alert.alert(t('deco.removeTitle', { name: t(decorationInfo(decoration.kind).labelKey) }), undefined, [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('deco.remove'), style: 'destructive', onPress: () => run(shelfService.removeDecoration(db, decoration.id)) },
+    ]);
+  };
+  const moveItem = (itemId: number, shelfId: number, index: number) => run(shelfService.moveItem(db, itemId, shelfId, index));
+  const addDecoration = (kind: DecorationKind) => {
+    if (decorating) run(shelfService.addDecoration(db, decorating.id, kind));
+    setDecorating(null);
   };
 
   return (
@@ -77,15 +87,15 @@ export default function BookshelfScreen() {
           ) : null}
           <Bookshelf
             shelves={shelves}
-            onPressBook={openBook}
-            onLongPressBook={setSelected}
-            onMoveBook={moveBook}
+            onPressItem={pressItem}
+            onAddDecoration={setDecorating}
+            onMoveItem={moveItem}
             refreshControl={<RefreshControl refreshing={false} onRefresh={reload} tintColor={colors.primary} />}
           />
         </View>
       ) : null}
 
-      <BookActionSheet book={selected} shelves={shelves ?? []} position={position} onClose={() => setSelected(null)} />
+      <DecorationPicker shelfName={decorating ? shelfName(decorating.name) : null} onPick={addDecoration} onClose={() => setDecorating(null)} />
     </Screen>
   );
 }

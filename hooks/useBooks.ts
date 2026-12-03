@@ -1,5 +1,5 @@
-import { bookRepository, noteRepository, sessionRepository, shelfRepository } from '@/database/repositories';
-import type { BookNote, BookQuery, BookWithDetails, ReadingSession, ShelfWithBooks } from '@/types/book';
+import { bookRepository, decorationRepository, noteRepository, sessionRepository, shelfRepository } from '@/database/repositories';
+import type { BookNote, BookQuery, BookWithDetails, ReadingSession, ShelfItem, ShelfWithBooks } from '@/types/book';
 import { useAsyncData } from './useAsyncData';
 
 export function useBooks(query: BookQuery) {
@@ -9,14 +9,25 @@ export function useBooks(query: BookQuery) {
 
 export function useBookshelf() {
   return useAsyncData<ShelfWithBooks[]>('bookshelf', async (db) => {
-    const [shelves, books] = await Promise.all([shelfRepository.list(db), bookRepository.listForShelves(db)]);
+    const [shelves, books, decorations] = await Promise.all([
+      shelfRepository.list(db),
+      bookRepository.listForShelves(db),
+      decorationRepository.list(db),
+    ]);
     const fallbackShelfId = shelves[0]?.id ?? null;
-    return shelves.map((shelf) => ({
-      ...shelf,
-      books: books
+    return shelves.map((shelf) => {
+      const shelfBooks = books
         .filter((b) => (b.shelfId ?? fallbackShelfId) === shelf.id)
-        .sort((a, b) => a.shelfSortOrder - b.shelfSortOrder || a.id - b.id),
-    }));
+        .sort((a, b) => a.shelfSortOrder - b.shelfSortOrder || a.id - b.id);
+      const shelfDecorations = decorations.filter((d) => d.shelfId === shelf.id);
+      // same order as shelfItemIds(): position, then books before decorations
+      const items: { item: ShelfItem; order: number; kind: number; id: number }[] = [
+        ...shelfBooks.map((book) => ({ item: { type: 'book' as const, book }, order: book.shelfSortOrder, kind: 0, id: book.id })),
+        ...shelfDecorations.map((decoration) => ({ item: { type: 'decoration' as const, decoration }, order: decoration.sortOrder, kind: 1, id: decoration.id })),
+      ];
+      items.sort((a, b) => a.order - b.order || a.kind - b.kind || a.id - b.id);
+      return { ...shelf, books: shelfBooks, decorations: shelfDecorations, items: items.map((i) => i.item) };
+    });
   });
 }
 

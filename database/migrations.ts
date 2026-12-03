@@ -96,6 +96,21 @@ export const MIGRATIONS: readonly Migration[] = [
     version: 2,
     up: 'ALTER TABLE shelves ADD COLUMN background TEXT;',
   },
+  {
+    // Decorations (plants, candles …) standing between the books. Their sort_order
+    // shares one sequence with book_shelves.sort_order on the same shelf.
+    version: 3,
+    up: `
+      CREATE TABLE IF NOT EXISTS shelf_decorations (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        shelf_id INTEGER NOT NULL REFERENCES shelves (id) ON DELETE CASCADE,
+        kind TEXT NOT NULL,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_shelf_decorations_shelf ON shelf_decorations (shelf_id, sort_order);
+    `,
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 0;
