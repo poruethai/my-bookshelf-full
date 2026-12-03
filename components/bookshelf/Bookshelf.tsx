@@ -98,8 +98,7 @@ export function Bookshelf({ shelves, onPressBook, onLongPressBook, onMoveBook, r
         target.set(null);
         rows.set([]);
         setGhost(null);
-        if (result === 'menu') onLongPressBook(book);
-        else if (result === 'drop' && drop) onMoveBook(book, drop.shelfId, drop.index);
+        if (result === 'drop' && drop) onMoveBook(book, drop.shelfId, drop.index);
       },
       registerRow: (key, view, meta) => {
         rowsRef.current.set(key, { view, meta });
@@ -108,7 +107,7 @@ export function Bookshelf({ shelves, onPressBook, onLongPressBook, onMoveBook, r
         };
       },
     }),
-    [draggedId, fingerX, fingerY, touchX, touchY, measureAll, frame, target, rows, onLongPressBook, onMoveBook],
+    [draggedId, fingerX, fingerY, touchX, touchY, measureAll, frame, target, rows, onMoveBook],
   );
 
   const ghostStyle = useAnimatedStyle(() => ({
